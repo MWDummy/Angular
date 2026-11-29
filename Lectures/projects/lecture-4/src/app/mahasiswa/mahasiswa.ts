@@ -1,0 +1,359 @@
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import {
+  AfterViewInit,
+  Component,
+  DestroyRef,
+  ElementRef,
+  OnDestroy,
+  Renderer2,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Footer } from '../footer/footer';
+import { Header } from '../header/header';
+import { Sidebar } from '../sidebar/sidebar';
+
+interface MahasiswaRecord {
+  NIM: string;
+  Nama: string;
+  JenisKelamin: string;
+  TempatLahir: string;
+  TanggalLahir: string;
+  TempatTanggalLahir: string;
+  JP: string;
+  Alamat: string;
+  StatusNikah: string;
+  TahunMasuk: string;
+}
+
+interface CollapsedColumn {
+  title: string;
+  value: unknown;
+}
+
+interface TabulatorCell {
+  getValue(): unknown;
+}
+
+interface TabulatorColumnDefinition {
+  title?: string;
+  field?: keyof MahasiswaRecord;
+  formatter?: 'responsiveCollapse' | ((cell: TabulatorCell) => string | HTMLElement);
+  width?: number;
+  minWidth?: number;
+  responsive?: number;
+  hozAlign?: 'center';
+  resizable?: boolean;
+  headerSort?: boolean;
+  visible?: boolean;
+}
+
+interface TabulatorOptions {
+  data: MahasiswaRecord[];
+  layout: 'fitColumns';
+  responsiveLayout: 'collapse';
+  responsiveLayoutCollapseStartOpen: boolean;
+  responsiveLayoutCollapseFormatter: (data: CollapsedColumn[]) => HTMLElement;
+  pagination: 'local';
+  paginationSize: number;
+  paginationSizeSelector: number[];
+  columns: TabulatorColumnDefinition[];
+}
+
+interface TabulatorTable {
+  replaceData(data: MahasiswaRecord[]): Promise<void>;
+  destroy(): void;
+}
+
+interface BootstrapModal {
+  hide(): void;
+}
+
+declare global {
+  interface Window {
+    Tabulator?: new (selector: string, options: TabulatorOptions) => TabulatorTable;
+    bootstrap?: {
+      Modal: {
+        getOrCreateInstance(element: Element): BootstrapModal;
+      };
+    };
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+@Component({
+  imports: [Header, Sidebar, Footer],
+  selector: 'app-mahasiswa',
+  styleUrl: './mahasiswa.css',
+  templateUrl: './mahasiswa.html',
+})
+export class Mahasiswa implements AfterViewInit, OnDestroy {
+  readonly errorMessage = signal('');
+  readonly isLoading = signal(true);
+  readonly emptyMessage = signal('');
+
+  private readonly apiUrl = 'https://stmikpontianak.cloud/011100862';
+  private table1?: TabulatorTable;
+  private sidebarWasCollapsed = false;
+
+  constructor(
+    private readonly http: HttpClient,
+    private readonly renderer: Renderer2,
+    private readonly elementRef: ElementRef<HTMLElement>,
+    private readonly destroyRef: DestroyRef,
+  ) {}
+
+  ngAfterViewInit(): void {
+    this.sidebarWasCollapsed = document.body.classList.contains('sidebar-collapse');
+    this.renderer.removeClass(document.body, 'sidebar-open');
+    this.renderer.addClass(document.body, 'sidebar-collapse');
+    this.bindMahasiswa();
+  }
+
+  ngOnDestroy(): void {
+    this.table1?.destroy();
+    if (!this.sidebarWasCollapsed) {
+      this.renderer.removeClass(document.body, 'sidebar-collapse');
+    }
+  }
+
+  postRecord(): void {
+    const getValue = (id: string): string =>
+      this.elementRef.nativeElement
+        .querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`#${id}`)
+        ?.value.trim() ?? '';
+
+    const alamat = getValue('alamatText');
+    const jenisKelamin = getValue('jenisKelaminSelect');
+    const jp = getValue('jpSelect');
+    const nama = getValue('namaText');
+    const nim = getValue('nimText');
+    const statusNikah = getValue('statusNikahSelect');
+    const tahunMasuk = getValue('tahunMasukText');
+    const tanggalLahir = getValue('tanggalLahirText');
+    const tempatLahir = getValue('tempatLahirText');
+
+    if (!nim || !nama || !tempatLahir || !tanggalLahir || !alamat || !tahunMasuk) {
+      window.alert('Semua data wajib diisi!');
+      return;
+    }
+
+    let params = new HttpParams();
+    params = params
+      .set('alamat', alamat)
+      .set('jenisKelamin', jenisKelamin)
+      .set('jp', jp)
+      .set('nama', nama)
+      .set('nim', nim)
+      .set('statusPernikahan', statusNikah)
+      .set('tahunMasuk', tahunMasuk)
+      .set('tanggalLahir', tanggalLahir)
+      .set('tempatLahir', tempatLahir);
+
+    this.http
+      .get<unknown>(`${this.apiUrl}/tambahMahasiswa.php`, { params })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          if (!isRecord(response) || !('status' in response) || !('message' in response)) {
+            this.showError('Respons tambah mahasiswa tidak memiliki status dan message.', response);
+            return;
+          }
+
+          window.alert(`${String(response['status'])} -> ${String(response['message'])}`);
+          this.elementRef.nativeElement.querySelector<HTMLFormElement>('#mahasiswaForm')?.reset();
+          this.bindMahasiswa();
+
+          const modalElement = this.elementRef.nativeElement.querySelector('#tambahModal');
+          const modal = modalElement && window.bootstrap?.Modal.getOrCreateInstance(modalElement);
+          if (!modal) {
+            this.showError('Bootstrap Modal tidak tersedia.');
+            return;
+          }
+          modal.hide();
+        },
+        error: (error: unknown) => this.showError('Gagal menambahkan data mahasiswa.', error),
+      });
+  }
+
+  private bindMahasiswa(): void {
+    this.isLoading.set(true);
+    this.errorMessage.set('');
+    this.emptyMessage.set('');
+
+    const Tabulator = window.Tabulator;
+    if (!Tabulator) {
+      this.isLoading.set(false);
+      this.showError('Tabulator tidak tersedia. Periksa script Tabulator di index.html.');
+      return;
+    }
+
+    const isMobile = window.innerWidth < 768;
+
+    this.http
+      .get<unknown>(`${this.apiUrl}/tampilMahasiswa.php`)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          let formattedData: MahasiswaRecord[];
+          try {
+            formattedData = this.formatMahasiswa(response);
+          } catch (error: unknown) {
+            this.isLoading.set(false);
+            this.showError('Respons data mahasiswa tidak valid.', error);
+            return;
+          }
+
+          this.isLoading.set(false);
+          this.errorMessage.set('');
+          this.emptyMessage.set(
+            formattedData.length === 0 ? 'API berhasil dihubungi, tetapi belum ada data mahasiswa.' : '',
+          );
+          if (!this.table1) {
+            try {
+              this.table1 = new Tabulator(
+                '#tabulator-mahasiswa',
+                this.createTableOptions(formattedData, isMobile),
+              );
+            } catch (error: unknown) {
+              this.showError('Gagal menampilkan tabel mahasiswa.', error);
+            }
+          } else {
+            void this.table1
+              .replaceData(formattedData)
+              .catch((error: unknown) => this.showError('Gagal memperbarui tabel mahasiswa.', error));
+          }
+        },
+        error: (error: unknown) => {
+          this.isLoading.set(false);
+          const reason =
+            error instanceof HttpErrorResponse
+              ? error.status === 0
+                ? 'Periksa koneksi internet atau konfigurasi CORS server.'
+                : `Server mengembalikan HTTP ${error.status}.`
+              : 'Periksa koneksi internet.';
+          this.showError(`Gagal memuat data mahasiswa dari API. ${reason}`, error);
+        },
+      });
+  }
+
+  private formatMahasiswa(response: unknown): MahasiswaRecord[] {
+    if (!Array.isArray(response)) {
+      throw new Error('Expected the mahasiswa endpoint to return an array.');
+    }
+
+    return response.map((item, index) => {
+      if (!isRecord(item)) {
+        throw new Error(`Mahasiswa item ${index} is not an object.`);
+      }
+
+      const getField = (field: string): string => String(item[field] ?? '');
+      const tempatLahir = getField('TempatLahir');
+      const tanggalLahir = getField('TanggalLahir');
+
+      return {
+        NIM: getField('NIM'),
+        Nama: getField('Nama'),
+        JenisKelamin: getField('JenisKelamin'),
+        TempatLahir: tempatLahir,
+        TanggalLahir: tanggalLahir,
+        TempatTanggalLahir: [tempatLahir, tanggalLahir].filter(Boolean).join(', '),
+        JP: getField('JP'),
+        Alamat: getField('Alamat'),
+        StatusNikah: getField('StatusNikah'),
+        TahunMasuk: getField('TahunMasuk'),
+      };
+    });
+  }
+
+  private createTableOptions(data: MahasiswaRecord[], isMobile: boolean): TabulatorOptions {
+    return {
+      data,
+      layout: 'fitColumns',
+      responsiveLayout: 'collapse',
+      responsiveLayoutCollapseStartOpen: false,
+      responsiveLayoutCollapseFormatter: (columns) => this.createCollapsedDetails(columns),
+      pagination: 'local',
+      paginationSize: 10,
+      paginationSizeSelector: [10, 25, 50, 100],
+      columns: [
+        {
+          formatter: 'responsiveCollapse',
+          width: 40,
+          minWidth: 40,
+          hozAlign: 'center',
+          resizable: false,
+          headerSort: false,
+          visible: isMobile,
+        },
+        { title: 'NIM', field: 'NIM', responsive: 0, minWidth: 110 },
+        { title: 'Nama', field: 'Nama', responsive: 1, minWidth: isMobile ? 9999 : 150 },
+        {
+          title: 'Jenis Kelamin',
+          field: 'JenisKelamin',
+          responsive: 2,
+          minWidth: isMobile ? 9999 : 130,
+          formatter: (cell) => this.formatGender(cell.getValue()),
+        },
+        {
+          title: 'Tempat, Tgl Lahir',
+          field: 'TempatTanggalLahir',
+          responsive: 3,
+          minWidth: isMobile ? 9999 : 170,
+        },
+        { title: 'JP', field: 'JP', responsive: 4, minWidth: isMobile ? 9999 : 80 },
+        { title: 'Alamat', field: 'Alamat', responsive: 5, minWidth: isMobile ? 9999 : 180 },
+        {
+          title: 'Status',
+          field: 'StatusNikah',
+          responsive: 6,
+          minWidth: isMobile ? 9999 : 110,
+        },
+        {
+          title: 'Tahun Masuk',
+          field: 'TahunMasuk',
+          responsive: 7,
+          minWidth: isMobile ? 9999 : 110,
+        },
+      ],
+    };
+  }
+
+  private createCollapsedDetails(columns: CollapsedColumn[]): HTMLElement {
+    const table = document.createElement('table');
+    table.className = 'table table-sm table-borderless mb-0 ms-3';
+
+    columns.forEach((column) => {
+      const row = table.insertRow();
+      const titleCell = row.insertCell();
+      titleCell.className = 'fw-bold';
+      titleCell.style.width = '140px';
+      titleCell.textContent = column.title;
+
+      const valueCell = row.insertCell();
+      valueCell.textContent = String(column.value ?? '');
+    });
+
+    return table;
+  }
+
+  private formatGender(value: unknown): HTMLElement {
+    const isFemale = String(value ?? '').toLowerCase() === 'perempuan';
+    const wrapper = document.createElement('span');
+    const icon = document.createElement('i');
+    icon.className = isFemale
+      ? 'bi bi-gender-female text-danger'
+      : 'bi bi-gender-male text-primary';
+    icon.setAttribute('aria-hidden', 'true');
+    wrapper.append(icon, document.createTextNode(isFemale ? ' Perempuan' : ' Laki-laki'));
+    return wrapper;
+  }
+
+  private showError(message: string, error?: unknown): void {
+    this.errorMessage.set(message);
+    console.error(message, error);
+  }
+}

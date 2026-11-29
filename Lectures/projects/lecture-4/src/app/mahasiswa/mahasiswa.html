@@ -1,0 +1,162 @@
+<div class="app-wrapper">
+  <app-header></app-header>
+  <app-sidebar moduleName="mahasiswa"></app-sidebar>
+
+  <main class="app-main" id="main" tabindex="-1">
+    <div class="app-content-header">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-sm-6">
+            <h1 class="mb-0 fs-3">Mahasiswa</h1>
+          </div>
+          <div class="col-sm-6">
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb float-sm-end">
+                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Mahasiswa</li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="app-content">
+      <div class="container-fluid">
+        <div class="alert alert-danger" role="alert" [hidden]="!errorMessage()">
+          {{ errorMessage() }}
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <button
+              id="tambahButton"
+              type="button"
+              class="btn btn-primary mb-2"
+              data-bs-toggle="modal"
+              data-bs-target="#tambahModal"
+            >
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              Tambah
+            </button>
+            <div class="text-body-secondary mb-2" role="status" [hidden]="!isLoading()">
+              Memuat data mahasiswa dari API...
+            </div>
+            <div class="alert alert-info mb-2" role="status" [hidden]="!emptyMessage()">
+              {{ emptyMessage() }}
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <div class="card card-primary card-outline mahasiswa-datatable-card">
+              <div class="card-header">
+                <h3 class="card-title">Data Mahasiswa</h3>
+              </div>
+              <div class="card-body p-0">
+                <div id="tabulator-mahasiswa"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div
+    class="modal fade"
+    id="tambahModal"
+    tabindex="-1"
+    aria-labelledby="tambahModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="tambahModalLabel">Tambah Mahasiswa</h2>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body">
+          <form id="mahasiswaForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="nimText" class="form-label">NIM</label>
+                <input id="nimText" name="nim" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="namaText" class="form-label">Nama</label>
+                <input id="namaText" name="nama" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="jenisKelaminSelect" class="form-label">Jenis Kelamin</label>
+                <select id="jenisKelaminSelect" name="jenisKelamin" class="form-select">
+                  <option value="">Pilih jenis kelamin</option>
+                  <option value="laki-laki">Laki-laki</option>
+                  <option value="perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="jpSelect" class="form-label">JP</label>
+                <input id="jpSelect" name="jp" class="form-control" />
+              </div>
+              <div class="col-md-6">
+                <label for="tempatLahirText" class="form-label">Tempat Lahir</label>
+                <input id="tempatLahirText" name="tempatLahir" class="form-control" required />
+              </div>
+              <div class="col-md-6">
+                <label for="tanggalLahirText" class="form-label">Tanggal Lahir</label>
+                <input
+                  id="tanggalLahirText"
+                  name="tanggalLahir"
+                  type="date"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="col-md-6">
+                <label for="statusNikahSelect" class="form-label">Status Pernikahan</label>
+                <select id="statusNikahSelect" name="statusPernikahan" class="form-select">
+                  <option value="">Pilih status</option>
+                  <option value="Belum Menikah">Belum Menikah</option>
+                  <option value="Menikah">Menikah</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="tahunMasukText" class="form-label">Tahun Masuk</label>
+                <input
+                  id="tahunMasukText"
+                  name="tahunMasuk"
+                  type="number"
+                  class="form-control"
+                  required
+                />
+              </div>
+              <div class="col-12">
+                <label for="alamatText" class="form-label">Alamat</label>
+                <textarea
+                  id="alamatText"
+                  name="alamat"
+                  class="form-control"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary" (click)="postRecord()">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>
