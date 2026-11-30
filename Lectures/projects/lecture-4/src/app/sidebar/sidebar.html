@@ -28,15 +28,16 @@
     <nav class="mt-2" aria-label="Main navigation">
       <!--begin::Sidebar Menu-->
       <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
-        <li class="nav-item menu-open">
-          <a href="#" class="nav-link active">
+        <li class="nav-item {{ moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'menu-open' : '' }}">
+          <a href="#" class="nav-link {{ moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'active' : '' }}"
+            aria-expanded="{{ moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'true' : 'false' }}">
             <i class="nav-icon bi bi-speedometer"></i>
             <p>
               Dashboard
               <i class="nav-arrow bi bi-chevron-right"></i>
             </p>
           </a>
-          <ul class="nav nav-treeview">
+          <ul class="nav nav-treeview" [style.display]="moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'block' : 'none'">
             <li class="nav-item">
               <a [routerLink]="['/dashboard']" routerLinkActive="router-link-active"
                 class="nav-link {{ moduleName == 'dashboard'? 'active': '' }}">

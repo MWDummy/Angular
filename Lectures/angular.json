@@ -258,7 +258,8 @@
               "buildTarget": "Lecture_4:build:production"
             },
             "development": {
-              "buildTarget": "Lecture_4:build:development"
+              "buildTarget": "Lecture_4:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

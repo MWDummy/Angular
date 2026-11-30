@@ -1,0 +1,11 @@
+{
+  "/api": {
+    "target": "https://stmikpontianak.cloud",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api": ""
+    },
+    "logLevel": "warn"
+  }
+}

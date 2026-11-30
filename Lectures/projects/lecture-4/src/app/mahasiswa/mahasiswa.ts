@@ -63,6 +63,9 @@ interface TabulatorOptions {
 interface TabulatorTable {
   replaceData(data: MahasiswaRecord[]): Promise<void>;
   destroy(): void;
+  setFilter(filter: (data: any) => boolean): void;
+  clearFilter(): void;
+  redraw(fullRender?: boolean): void;
 }
 
 interface BootstrapModal {
@@ -95,7 +98,7 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
   readonly isLoading = signal(true);
   readonly emptyMessage = signal('');
 
-  private readonly apiUrl = 'https://stmikpontianak.cloud/011100862';
+  private readonly apiUrl = '/api/011100862';
   private table1?: TabulatorTable;
   private sidebarWasCollapsed = false;
 
@@ -218,12 +221,38 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
                 '#tabulator-mahasiswa',
                 this.createTableOptions(formattedData, isMobile),
               );
+              this.table1.redraw(true);
+              const searchInput = document.getElementById(
+                'searchMahasiswa',
+              ) as HTMLInputElement | null;
+              if (searchInput) {
+                const searchFields = [
+                  'NIM',
+                  'Nama',
+                  'JenisKelamin',
+                  'TempatTanggalLahir',
+                  'JP',
+                  'Alamat',
+                  'StatusNikah',
+                  'TahunMasuk',
+                ];
+                searchInput.addEventListener('input', (e) => {
+                  const q = (e.target as HTMLInputElement).value.toLowerCase();
+                  this.table1?.setFilter((data) =>
+                    searchFields.some(
+                      (field) =>
+                        String(data[field] ?? '').toLowerCase().includes(q),
+                    ),
+                  );
+                });
+              }
             } catch (error: unknown) {
               this.showError('Gagal menampilkan tabel mahasiswa.', error);
             }
           } else {
             void this.table1
               .replaceData(formattedData)
+              .then(() => this.table1?.redraw(true))
               .catch((error: unknown) => this.showError('Gagal memperbarui tabel mahasiswa.', error));
           }
         },
@@ -289,37 +318,43 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
           headerSort: false,
           visible: isMobile,
         },
-        { title: 'NIM', field: 'NIM', responsive: 0, minWidth: 110 },
-        { title: 'Nama', field: 'Nama', responsive: 1, minWidth: isMobile ? 9999 : 150 },
+        { title: 'NIM', field: 'NIM', width: 110, minWidth: 90 },
+        { title: 'Nama', field: 'Nama', width: 180, minWidth: 150 },
         {
           title: 'Jenis Kelamin',
           field: 'JenisKelamin',
-          responsive: 2,
-          minWidth: isMobile ? 9999 : 130,
+          width: 120,
+          minWidth: 110,
           formatter: (cell) => this.formatGender(cell.getValue()),
         },
         {
           title: 'Tempat, Tgl Lahir',
           field: 'TempatTanggalLahir',
-          responsive: 3,
-          minWidth: isMobile ? 9999 : 170,
+          width: 200,
+          minWidth: 170,
         },
-        { title: 'JP', field: 'JP', responsive: 4, minWidth: isMobile ? 9999 : 80 },
-        { title: 'Alamat', field: 'Alamat', responsive: 5, minWidth: isMobile ? 9999 : 180 },
+        { title: 'JP', field: 'JP', width: 80, minWidth: 70 },
+        { title: 'Alamat', field: 'Alamat', width: 220, minWidth: 180 },
         {
           title: 'Status',
           field: 'StatusNikah',
-          responsive: 6,
-          minWidth: isMobile ? 9999 : 110,
+          width: 130,
+          minWidth: 110,
         },
         {
           title: 'Tahun Masuk',
           field: 'TahunMasuk',
-          responsive: 7,
-          minWidth: isMobile ? 9999 : 110,
+          width: 110,
+          minWidth: 90,
         },
       ],
     };
+  }
+
+  private stripHtml(html: string): string {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    return tmp.textContent ?? tmp.innerText ?? '';
   }
 
   private createCollapsedDetails(columns: CollapsedColumn[]): HTMLElement {
@@ -334,22 +369,19 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
       titleCell.textContent = column.title;
 
       const valueCell = row.insertCell();
-      valueCell.textContent = String(column.value ?? '');
+      valueCell.textContent = this.stripHtml(String(column.value ?? ''));
     });
 
     return table;
   }
 
-  private formatGender(value: unknown): HTMLElement {
+  private formatGender(value: unknown): string {
     const isFemale = String(value ?? '').toLowerCase() === 'perempuan';
-    const wrapper = document.createElement('span');
-    const icon = document.createElement('i');
-    icon.className = isFemale
+    const iconClass = isFemale
       ? 'bi bi-gender-female text-danger'
       : 'bi bi-gender-male text-primary';
-    icon.setAttribute('aria-hidden', 'true');
-    wrapper.append(icon, document.createTextNode(isFemale ? ' Perempuan' : ' Laki-laki'));
-    return wrapper;
+    const label = isFemale ? 'Perempuan' : 'Laki-laki';
+    return `<i class="${iconClass}" aria-hidden="true"></i> ${label}`;
   }
 
   private showError(message: string, error?: unknown): void {

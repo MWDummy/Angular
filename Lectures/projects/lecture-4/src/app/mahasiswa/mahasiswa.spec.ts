@@ -21,6 +21,12 @@ describe('Mahasiswa', () => {
       }
 
       destroy(): void {}
+
+      setFilter(): void {}
+
+      clearFilter(): void {}
+
+      redraw(): void {}
     };
 
     await TestBed.configureTestingModule({
