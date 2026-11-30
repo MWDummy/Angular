@@ -40,6 +40,7 @@ interface TabulatorColumnDefinition {
   field?: keyof MahasiswaRecord;
   formatter?: 'responsiveCollapse' | ((cell: TabulatorCell) => string | HTMLElement);
   width?: number;
+  widthGrow?: number;
   minWidth?: number;
   responsive?: number;
   hozAlign?: 'center';
@@ -221,7 +222,11 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
                 '#tabulator-mahasiswa',
                 this.createTableOptions(formattedData, isMobile),
               );
-              this.table1.redraw(true);
+              // Deferred redraw agar fitColumns menghitung ulang lebar kolom
+              // setelah ukuran container final (post sidebar-collapse).
+              setTimeout(() => {
+                this.table1?.redraw(true);
+              }, 0);
               const searchInput = document.getElementById(
                 'searchMahasiswa',
               ) as HTMLInputElement | null;
@@ -252,7 +257,6 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
           } else {
             void this.table1
               .replaceData(formattedData)
-              .then(() => this.table1?.redraw(true))
               .catch((error: unknown) => this.showError('Gagal memperbarui tabel mahasiswa.', error));
           }
         },
@@ -311,41 +315,69 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
       columns: [
         {
           formatter: 'responsiveCollapse',
-          width: 40,
-          minWidth: 40,
+          width: 35,
+          minWidth: 35,
           hozAlign: 'center',
           resizable: false,
           headerSort: false,
           visible: isMobile,
         },
-        { title: 'NIM', field: 'NIM', width: 110, minWidth: 90 },
-        { title: 'Nama', field: 'Nama', width: 180, minWidth: 150 },
+        {
+          title: 'NIM',
+          field: 'NIM',
+          widthGrow: 1,
+          minWidth: 120,
+          responsive: 0,
+        },
+        {
+          title: 'Nama',
+          field: 'Nama',
+          widthGrow: 2,
+          minWidth: 130,
+          responsive: 1,
+        },
         {
           title: 'Jenis Kelamin',
           field: 'JenisKelamin',
-          width: 120,
+          widthGrow: 1,
           minWidth: 110,
+          responsive: 1,
           formatter: (cell) => this.formatGender(cell.getValue()),
         },
         {
           title: 'Tempat, Tgl Lahir',
           field: 'TempatTanggalLahir',
-          width: 200,
-          minWidth: 170,
+          widthGrow: 2,
+          minWidth: 160,
+          responsive: 1,
         },
-        { title: 'JP', field: 'JP', width: 80, minWidth: 70 },
-        { title: 'Alamat', field: 'Alamat', width: 220, minWidth: 180 },
+        {
+          title: 'JP',
+          field: 'JP',
+          widthGrow: 1,
+          minWidth: 50,
+          responsive: 1,
+        },
+        {
+          title: 'Alamat',
+          field: 'Alamat',
+          widthGrow: 1,
+          minWidth: 150,
+          responsive: 1,
+        },
         {
           title: 'Status',
           field: 'StatusNikah',
-          width: 130,
-          minWidth: 110,
+          widthGrow: 1.5,
+          minWidth: 125,
+          responsive: 1,
         },
         {
           title: 'Tahun Masuk',
           field: 'TahunMasuk',
-          width: 110,
-          minWidth: 90,
+          widthGrow: 1.5,
+          minWidth: 110,
+          responsive: 1,
         },
       ],
     };

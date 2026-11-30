@@ -47,7 +47,7 @@ describe('Mahasiswa', () => {
   it('should create', () => {
     fixture.detectChanges();
     httpTestingController
-      .expectOne('https://stmikpontianak.cloud/011100862/tampilMahasiswa.php')
+      .expectOne('/api/011100862/tampilMahasiswa.php')
       .flush([]);
     expect(component).toBeTruthy();
   });
