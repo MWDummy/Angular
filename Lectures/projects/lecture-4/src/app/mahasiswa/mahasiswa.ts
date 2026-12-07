@@ -70,6 +70,7 @@ interface TabulatorTable {
 }
 
 interface BootstrapModal {
+  show(): void;
   hide(): void;
 }
 
@@ -125,28 +126,47 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
   }
 
   postRecord(): void {
-    const getValue = (id: string): string =>
-      this.elementRef.nativeElement
-        .querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`#${id}`)
-        ?.value.trim() ?? '';
+    const alamat = this.elementRef.nativeElement.querySelector<HTMLInputElement>('#alamatText')?.value.trim() ?? '';
+    const jenisKelamin = this.elementRef.nativeElement.querySelector<HTMLSelectElement>('#jenisKelaminSelect')?.value.trim() ?? '';
+    const jp = this.elementRef.nativeElement.querySelector<HTMLSelectElement>('#jpSelect')?.value.trim() ?? '';
+    const nama = this.elementRef.nativeElement.querySelector<HTMLInputElement>('#namaText')?.value.trim() ?? '';
+    const nim = this.elementRef.nativeElement.querySelector<HTMLInputElement>('#nimText')?.value.trim() ?? '';
+    const statusNikah = this.elementRef.nativeElement.querySelector<HTMLSelectElement>('#statusNikahSelect')?.value.trim() ?? '';
+    const tahunMasuk = this.elementRef.nativeElement.querySelector<HTMLInputElement>('#tahunMasukText')?.value.trim() ?? '';
+    const tanggalLahir = this.elementRef.nativeElement.querySelector<HTMLInputElement>('#tanggalLahirText')?.value.trim() ?? '';
+    const tempatLahir = this.elementRef.nativeElement.querySelector<HTMLInputElement>('#tempatLahirText')?.value.trim() ?? '';
 
-    const alamat = getValue('alamatText');
-    const jenisKelamin = getValue('jenisKelaminSelect');
-    const jp = getValue('jpSelect');
-    const nama = getValue('namaText');
-    const nim = getValue('nimText');
-    const statusNikah = getValue('statusNikahSelect');
-    const tahunMasuk = getValue('tahunMasukText');
-    const tanggalLahir = getValue('tanggalLahirText');
-    const tempatLahir = getValue('tempatLahirText');
-
-    if (!nim || !nama || !tempatLahir || !tanggalLahir || !alamat || !tahunMasuk) {
-      window.alert('Semua data wajib diisi!');
+    if (nim.length == 0) {
+      window.alert('NIM belum diisi!');
       return;
     }
 
-    let params = new HttpParams();
-    params = params
+    if (nama.length == 0) {
+      window.alert('Nama belum diisi!');
+      return;
+    }
+
+    if (tempatLahir.length == 0) {
+      window.alert('Tempat lahir belum diisi!');
+      return;
+    }
+
+    if (tanggalLahir.length == 0) {
+      window.alert('Tanggal lahir belum diisi!');
+      return;
+    }
+
+    if (alamat.length == 0) {
+      window.alert('Alamat belum diisi!');
+      return;
+    }
+
+    if (tahunMasuk.length == 0) {
+      window.alert('Tahun masuk belum diisi!');
+      return;
+    }
+
+    const data = new HttpParams()
       .set('alamat', alamat)
       .set('jenisKelamin', jenisKelamin)
       .set('jp', jp)
@@ -158,7 +178,7 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
       .set('tempatLahir', tempatLahir);
 
     this.http
-      .get<unknown>(`${this.apiUrl}/tambahMahasiswa.php`, { params })
+      .get<unknown>(`${this.apiUrl}/tambahMahasiswa.php`, { params: data })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response) => {
@@ -173,11 +193,9 @@ export class Mahasiswa implements AfterViewInit, OnDestroy {
 
           const modalElement = this.elementRef.nativeElement.querySelector('#tambahModal');
           const modal = modalElement && window.bootstrap?.Modal.getOrCreateInstance(modalElement);
-          if (!modal) {
-            this.showError('Bootstrap Modal tidak tersedia.');
-            return;
+          if (modal) {
+            modal.hide();
           }
-          modal.hide();
         },
         error: (error: unknown) => this.showError('Gagal menambahkan data mahasiswa.', error),
       });

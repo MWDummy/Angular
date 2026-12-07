@@ -4,7 +4,11 @@
     <!--begin::Brand Link-->
     <a href="./index.html" class="brand-link">
       <!--begin::Brand Image-->
-      <img src="./assets/img/AdminLTELogo.png" alt="AdminLTE Logo" class="brand-image opacity-75 shadow" />
+      <img
+        src="./assets/img/AdminLTELogo.png"
+        alt="AdminLTE Logo"
+        class="brand-image opacity-75 shadow"
+      />
       <!--end::Brand Image-->
       <!--begin::Brand Text-->
       <span class="brand-text fw-light">AdminLTE 4</span>
@@ -16,8 +20,15 @@
   <!--begin::Sidebar Search-->
   <div class="sidebar-search" role="search">
     <label for="sidebar-search-input" class="visually-hidden">Filter menu</label>
-    <input type="search" id="sidebar-search-input" class="form-control form-control-sm" placeholder="Filter menu…"
-      autocomplete="off" data-lte-toggle="sidebar-search" data-lte-target="#navigation" />
+    <input
+      type="search"
+      id="sidebar-search-input"
+      class="form-control form-control-sm"
+      placeholder="Filter menu…"
+      autocomplete="off"
+      data-lte-toggle="sidebar-search"
+      data-lte-target="#navigation"
+    />
     <p class="fs-7 text-secondary mt-2 mb-0" data-lte-search-empty role="status" hidden>
       No matching pages.
     </p>
@@ -27,34 +38,72 @@
   <div class="sidebar-wrapper">
     <nav class="mt-2" aria-label="Main navigation">
       <!--begin::Sidebar Menu-->
-      <ul class="nav sidebar-menu flex-column" data-lte-toggle="treeview" data-accordion="false" id="navigation">
-        <li class="nav-item {{ moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'menu-open' : '' }}">
-          <a href="#" class="nav-link {{ moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'active' : '' }}"
-            aria-expanded="{{ moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'true' : 'false' }}">
+      <ul
+        class="nav sidebar-menu flex-column"
+        data-lte-toggle="treeview"
+        data-accordion="false"
+        id="navigation"
+      >
+        <li
+          class="nav-item {{
+            moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3'
+              ? 'menu-open'
+              : ''
+          }}"
+        >
+          <a
+            href="#"
+            class="nav-link {{
+              moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3'
+                ? 'active'
+                : ''
+            }}"
+            aria-expanded="{{
+              moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3'
+                ? 'true'
+                : 'false'
+            }}"
+          >
             <i class="nav-icon bi bi-speedometer"></i>
             <p>
               Dashboard
               <i class="nav-arrow bi bi-chevron-right"></i>
             </p>
           </a>
-          <ul class="nav nav-treeview" [style.display]="moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3' ? 'block' : 'none'">
+          <ul
+            class="nav nav-treeview"
+            [style.display]="
+              moduleName == 'dashboard' || moduleName == 'dashboard2' || moduleName == 'dashboard3'
+                ? 'block'
+                : 'none'
+            "
+          >
             <li class="nav-item">
-              <a [routerLink]="['/dashboard']" routerLinkActive="router-link-active"
-                class="nav-link {{ moduleName == 'dashboard'? 'active': '' }}">
+              <a
+                [routerLink]="['/dashboard']"
+                routerLinkActive="router-link-active"
+                class="nav-link {{ moduleName == 'dashboard' ? 'active' : '' }}"
+              >
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Dashboard v1</p>
               </a>
             </li>
             <li class="nav-item">
-              <a [routerLink]="['/dashboard2']" routerLinkActive="router-link-active"
-                class="nav-link {{ moduleName == 'dashboard2'? 'active': '' }}">
+              <a
+                [routerLink]="['/dashboard2']"
+                routerLinkActive="router-link-active"
+                class="nav-link {{ moduleName == 'dashboard2' ? 'active' : '' }}"
+              >
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Dashboard v2</p>
               </a>
             </li>
             <li class="nav-item">
-              <a [routerLink]="['/dashboard3']" routerLinkActive="router-link-active"
-                class="nav-link {{ moduleName == 'dashboard3'? 'active': '' }}">
+              <a
+                [routerLink]="['/dashboard3']"
+                routerLinkActive="router-link-active"
+                class="nav-link {{ moduleName == 'dashboard3' ? 'active' : '' }}"
+              >
                 <i class="nav-icon bi bi-circle"></i>
                 <p>Dashboard v3</p>
               </a>
@@ -74,13 +123,21 @@
           </a>
         </li>
         <li class="nav-item">
-          <a [routerLink]="['/mahasiswa']" routerLinkActive="router-link-active"
-            class="nav-link {{ moduleName == 'mahasiswa'? 'active': '' }}">
+          <a
+            [routerLink]="['/mahasiswa']"
+            routerLinkActive="router-link-active"
+            class="nav-link {{ moduleName == 'mahasiswa' ? 'active' : '' }}"
+          >
             <i class="nav-icon bi bi-mortarboard-fill"></i>
             <p>Mahasiswa</p>
           </a>
         </li>
-
+        <li class="nav-item">
+          <a href="/mahasiswa" class="nav-link">
+            <i class="nav-icon bi bi-mortarboard-fill"></i>
+            <p>Mahasiswa [Non-Router]</p>
+          </a>
+        </li>
         <li class="nav-item">
           <a href="#" class="nav-link">
             <i class="nav-icon bi bi-box-seam-fill"></i>
@@ -640,8 +697,10 @@
 
       <!-- Docs CTA (bottom of sidebar) -->
       <div class="p-3 mt-3 border-top border-secondary border-opacity-25">
-        <a href="./docs/introduction.html"
-          class="btn btn-sm btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2">
+        <a
+          href="./docs/introduction.html"
+          class="btn btn-sm btn-outline-light w-100 d-flex align-items-center justify-content-center gap-2"
+        >
           <i class="bi bi-book" aria-hidden="true"></i>
           View documentation
         </a>
